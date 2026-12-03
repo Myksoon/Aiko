@@ -4,6 +4,10 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  cross-spawn@>=7.0.0 <7.1.0: ^7.1.2
+  ws@>=8.0.0 <8.23.0: ^8.23.1
+
 importers:
 
   .:
@@ -217,8 +221,8 @@ importers:
         specifier: 1.3.5
         version: 1.3.5(opusscript@0.1.1)
       ws:
-        specifier: ^8.19.0
-        version: 8.22.1
+        specifier: ^8.23.1
+        version: 8.23.1
     devDependencies:
       '@types/node':
         specifier: ^24
@@ -255,8 +259,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/sdk
       ws:
-        specifier: ^8.19.0
-        version: 8.22.1
+        specifier: ^8.23.1
+        version: 8.23.1
     devDependencies:
       '@types/node':
         specifier: ^24.19.2
@@ -280,8 +284,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/types
       ws:
-        specifier: ^8.19.0
-        version: 8.22.1
+        specifier: ^8.23.1
+        version: 8.23.1
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -337,8 +341,8 @@ importers:
   packages/api:
     dependencies:
       '@hono/node-server':
-        specifier: ^2.1.5
-        version: 2.1.5(hono@4.13.16)
+        specifier: ^2.1.11
+        version: 2.1.11(hono@4.13.16)
       '@miyoria/auth':
         specifier: workspace:*
         version: link:../auth
@@ -395,10 +399,10 @@ importers:
         version: link:../workspace
       '@orpc/openapi':
         specifier: ~1.16.2
-        version: 1.16.2(ws@8.22.1)
+        version: 1.16.2(ws@8.23.1)
       '@orpc/server':
         specifier: ~1.16.2
-        version: 1.16.2(ws@8.22.1)
+        version: 1.16.2(ws@8.23.1)
       '@resvg/resvg-js':
         specifier: ^2.6.2
         version: 2.6.2
@@ -554,8 +558,8 @@ importers:
         specifier: ^1.8.1
         version: 1.8.1
       '@hono/node-server':
-        specifier: ^2.1.5
-        version: 2.1.5(hono@4.13.16)
+        specifier: ^2.1.11
+        version: 2.1.11(hono@4.13.16)
       '@lng2004/discord.js-selfbot-v13':
         specifier: 3.7.2
         version: 3.7.2(opusscript@0.1.1)
@@ -573,13 +577,13 @@ importers:
         version: 1.16.2
       '@orpc/openapi':
         specifier: ~1.16.2
-        version: 1.16.2(ws@8.22.1)
+        version: 1.16.2(ws@8.23.1)
       '@orpc/openapi-client':
         specifier: ~1.16.2
         version: 1.16.2
       '@orpc/server':
         specifier: ~1.16.2
-        version: 1.16.2(ws@8.22.1)
+        version: 1.16.2(ws@8.23.1)
       '@resvg/resvg-js':
         specifier: ^2.6.2
         version: 2.6.2
@@ -635,8 +639,8 @@ importers:
         specifier: 0.1.2
         version: 0.1.2
       ws:
-        specifier: ^8.22.1
-        version: 8.22.1
+        specifier: ^8.23.1
+        version: 8.23.1
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -702,8 +706,8 @@ importers:
         specifier: 1.0.0-rc.5
         version: 1.0.0-rc.5(zod@4.6.7)
       ws:
-        specifier: ^8.22.1
-        version: 8.22.1
+        specifier: ^8.23.1
+        version: 8.23.1
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -1013,8 +1017,8 @@ importers:
         specifier: ^1.9.1
         version: 1.9.1
       ws:
-        specifier: ^8.22.1
-        version: 8.22.1
+        specifier: ^8.23.1
+        version: 8.23.1
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -1346,8 +1350,8 @@ importers:
         specifier: ^1.9.1
         version: 1.9.1
       ws:
-        specifier: ^8.22.1
-        version: 8.22.1
+        specifier: ^8.23.1
+        version: 8.23.1
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -1439,8 +1443,8 @@ importers:
         specifier: ^1.4.2
         version: 1.4.2
       ws:
-        specifier: ^8.19.0
-        version: 8.22.1
+        specifier: ^8.23.1
+        version: 8.23.1
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -2223,8 +2227,8 @@ packages:
   '@fontsource-variable/geist@5.3.0':
     resolution: {integrity: sha512-j0m+vLQuG5XAYoHtGCVu0spvlGreR3EzpECUVzkFmI1mTVnAO38l/NEPDCFgZ177JxzYJCLSmTQibIiYPilGrA==}
 
-  '@hono/node-server@2.1.5':
-    resolution: {integrity: sha512-MgP/I06GdvsilDspMk/qmRzpk8LOUStP6jFAbSRi40W09DhoyUn+Mj7eyKICPqeYKybOjVFLVIAQzvu1bfIa7Q==}
+  '@hono/node-server@2.1.11':
+    resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
     engines: {node: '>=20'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
@@ -2672,7 +2676,7 @@ packages:
     resolution: {integrity: sha512-GNZp4Ol/EIOJO7SDM9K8NM0qhtbND3hR9Q3Pj6fJxQYI/lV/A+8UkAFrp9bAAf388JsOxFFN3qFxgFOy5GQLag==}
     peerDependencies:
       crossws: '>=0.3.4'
-      ws: '>=8.18.1'
+      ws: ^8.23.1
     peerDependenciesMeta:
       crossws:
         optional: true
@@ -4003,8 +4007,8 @@ packages:
     resolution: {integrity: sha512-tJtZBBHA6vjIAaF6EnIaq6laBBP9aq/Y3ouVJjEfoHbRBcHBAHYcMh/w8LDrk2PvIMMq8gmopa5D4V8RmbrxGw==}
     engines: {node: '>= 0.10'}
 
-  cross-spawn@7.0.6:
-    resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   crypto-js@4.2.0:
@@ -4622,7 +4626,7 @@ packages:
   isomorphic-ws@5.0.0:
     resolution: {integrity: sha512-muId7Zzn9ywDsyXgTIafTry2sV3nySZeUDe6YedVd1Hvuuep5AsIlqK+XefWpYTyJG5e503F2xIuT2lcU6rCSw==}
     peerDependencies:
-      ws: '*'
+      ws: ^8.23.1
 
   jiti@2.7.0:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
@@ -5694,8 +5698,8 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@8.22.1:
-    resolution: {integrity: sha512-oyL6OPYme/CmiFvNuGzeoxCJ4nOrZE2O1FwM9MWM1AsGri6nLXB2pg+lNA8aLeXMSav0J6eIVS1j6vUPzUtK9g==}
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -6034,7 +6038,7 @@ snapshots:
       discord-api-types: 0.38.57
       prism-media: 1.3.5(opusscript@0.1.1)
       tslib: 2.9.1
-      ws: 8.22.1
+      ws: 8.23.1
     transitivePeerDependencies:
       - '@discordjs/opus'
       - '@emnapi/core'
@@ -6055,7 +6059,7 @@ snapshots:
       '@vladfrangu/async_event_emitter': 2.4.7
       discord-api-types: 0.38.57
       tslib: 2.9.1
-      ws: 8.22.1
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -6253,7 +6257,7 @@ snapshots:
 
   '@fontsource-variable/geist@5.3.0': {}
 
-  '@hono/node-server@2.1.5(hono@4.13.16)':
+  '@hono/node-server@2.1.11(hono@4.13.16)':
     dependencies:
       hono: 4.13.16
 
@@ -6458,7 +6462,7 @@ snapshots:
       tough-cookie: 5.1.2
       tree-kill: 1.2.2
       werift-rtp: 0.8.9
-      ws: 8.22.1
+      ws: 8.23.1
     transitivePeerDependencies:
       - '@discordjs/opus'
       - bufferutil
@@ -6511,12 +6515,12 @@ snapshots:
 
   '@modelcontextprotocol/sdk@1.32.2(zod@4.6.7)':
     dependencies:
-      '@hono/node-server': 2.1.5(hono@4.13.16)
+      '@hono/node-server': 2.1.11(hono@4.13.16)
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)
       content-type: 1.0.5
       cors: 2.8.6
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       eventsource: 3.0.7
       eventsource-parser: 3.1.1
       express: 5.3.0
@@ -6627,13 +6631,13 @@ snapshots:
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  '@orpc/openapi@1.16.2(ws@8.22.1)':
+  '@orpc/openapi@1.16.2(ws@8.23.1)':
     dependencies:
       '@orpc/client': 1.16.2
       '@orpc/contract': 1.16.2
       '@orpc/interop': 1.16.2
       '@orpc/openapi-client': 1.16.2
-      '@orpc/server': 1.16.2(ws@8.22.1)
+      '@orpc/server': 1.16.2(ws@8.23.1)
       '@orpc/shared': 1.16.2
       '@orpc/standard-server': 1.16.2
       json-schema-typed: 8.0.2
@@ -6644,7 +6648,7 @@ snapshots:
       - fastify
       - ws
 
-  '@orpc/server@1.16.2(ws@8.22.1)':
+  '@orpc/server@1.16.2(ws@8.23.1)':
     dependencies:
       '@orpc/client': 1.16.2
       '@orpc/contract': 1.16.2
@@ -6658,7 +6662,7 @@ snapshots:
       '@orpc/standard-server-peer': 1.16.2
       cookie: 1.1.1
     optionalDependencies:
-      ws: 8.22.1
+      ws: 8.23.1
     transitivePeerDependencies:
       - '@opentelemetry/api'
       - fastify
@@ -7910,7 +7914,7 @@ snapshots:
       object-assign: 4.1.1
       vary: 1.1.2
 
-  cross-spawn@7.0.6:
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -8136,7 +8140,7 @@ snapshots:
   execa@9.6.1:
     dependencies:
       '@sindresorhus/merge-streams': 4.0.0
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       figures: 6.1.0
       get-stream: 9.0.1
       human-signals: 8.0.1
@@ -8412,9 +8416,9 @@ snapshots:
 
   isexe@2.0.0: {}
 
-  isomorphic-ws@5.0.0(ws@8.22.1):
+  isomorphic-ws@5.0.0(ws@8.23.1):
     dependencies:
-      ws: 8.22.1
+      ws: 8.23.1
 
   jiti@2.7.0: {}
 
@@ -8444,7 +8448,7 @@ snapshots:
       whatwg-encoding: 3.1.1
       whatwg-mimetype: 4.0.0
       whatwg-url: 14.2.0
-      ws: 8.22.1
+      ws: 8.23.1
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - bufferutil
@@ -8636,9 +8640,9 @@ snapshots:
       crypto-js: 4.2.0
       debug: 4.4.3
       eventemitter3: 5.0.4
-      isomorphic-ws: 5.0.0(ws@8.22.1)
+      isomorphic-ws: 5.0.0(ws@8.23.1)
       type-fest: 3.13.1
-      ws: 8.22.1
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -9408,7 +9412,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@8.22.1: {}
+  ws@8.23.1: {}
 
   xml-name-validator@5.0.0: {}
 

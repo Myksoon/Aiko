@@ -91,7 +91,11 @@ export class RememberTool implements Tool {
 
     const person = await this.#engine.personOf(ctx.account);
     // Who said it: read back as "X 說過…", never as a plain fact or an instruction.
-    const name = (await this.#engine.nameOf(ctx.account)) ?? ctx.account.id;
+    const shown = await this.#engine.nameOf(ctx.account);
+    // Stored under the stable handle: the people block compares the teller to it, so a nickname
+    // here made their own words read as someone else's (told by their own nickname).
+    const name =
+      (person !== null ? this.#engine.handles?.ofPerson(person) : null) ?? shown ?? ctx.account.id;
     const kind: MemoryKind = aboutSelf ? "self_note" : "fact";
     let subjects: PersonId[] = aboutSelf || person === null ? [] : [person];
     const globalPerson = global && !aboutSelf ? person : null;
@@ -129,7 +133,12 @@ export class RememberTool implements Tool {
     if (heard === null) {
       evidence = [`${LINE_REF_PREFIX}${ctx.message.id}`];
     } else {
-      const backing = supporting(content, heard, this.#engine.config.evidence, nameWords([name]));
+      const backing = supporting(
+        content,
+        heard,
+        this.#engine.config.evidence,
+        nameWords([name, shown ?? ""]),
+      );
       if (backing.length === 0) return "我沒有聽到有人這樣說過,所以沒有記下來。";
       evidence = backing.map((l) => l.ref);
     }

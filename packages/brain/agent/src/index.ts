@@ -107,6 +107,7 @@ export {
   isOutdoorScene,
   isSelfOrCharacterSubject,
   isUnsafeImageText,
+  outfitContributor,
   sanitizeSvgLayer,
   type VisualCanvas,
   VisualCanvasBook,

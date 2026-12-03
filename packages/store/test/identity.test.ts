@@ -604,24 +604,24 @@ describe("memberSeen: acting in a space without writing there", () => {
     });
     id.resolve(ctx("gB", "c2", "channel"), {
       account: acct("7"),
-      display_name: "pria kacamata",
+      display_name: "mas kacamata",
       username: "hikaru_01",
     });
     id.resolve(ctx("gB", "c2", "channel"), {
       account: acct("8"),
-      display_name: "pria Bokek",
+      display_name: "mas Capek",
       username: "jaki_real",
     });
     expect(t.db.get("SELECT username, display_name FROM accounts WHERE external_id = '7'")).toEqual(
       {
         username: "hikaru_01",
-        display_name: "pria kacamata",
+        display_name: "mas kacamata",
       },
     );
     expect(id.memberNicksOf(id.personOf(acct("7"))?.id as PersonId).sort()).toEqual([
-      "pria kacamata",
+      "mas kacamata",
       "光",
     ]);
-    expect(id.memberNicksOf(id.personOf(acct("8"))?.id as PersonId)).toEqual(["pria Bokek"]);
+    expect(id.memberNicksOf(id.personOf(acct("8"))?.id as PersonId)).toEqual(["mas Capek"]);
   });
 });

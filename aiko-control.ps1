@@ -142,18 +142,32 @@ function Update-Status([string[]]$lines) {
     $script:textOn = $coreUp -and ($text -match '(?m)^platform\.discord\.bot\s+running')
     $script:selfChatOn = $coreUp -and ($text -match '(?m)^platform\.discord\.self\s+running')
     $script:voiceOn = $coreUp -and ($text -match '(?m)^voice-node\s+running') -and ($text -match '(?m)^asr\s+running')
-    $textState.Text = 'Text bot: ' + $(if ($script:textOn) { 'ON' } else { 'OFF' })
-    $selfChatState.Text = 'Self chat: ' + $(if ($script:selfChatOn) { 'ON' } else { 'OFF' })
+    $textFailReason = $(if ($coreUp -and ($text -match '(?m)^platform\.discord\.bot\s+failed\s*(.*)$')) { $Matches[1].Trim() } else { '' })
+    $selfFailReason = $(if ($coreUp -and ($text -match '(?m)^platform\.discord\.self\s+failed\s*(.*)$')) { $Matches[1].Trim() } else { '' })
+    $textFailed = $textFailReason -ne '' -or ($coreUp -and ($text -match '(?m)^platform\.discord\.bot\s+failed\b'))
+    $selfFailed = $selfFailReason -ne '' -or ($coreUp -and ($text -match '(?m)^platform\.discord\.self\s+failed\b'))
+
+    $textState.Text = 'Text bot: ' + $(if ($script:textOn) { 'ON' } elseif ($textFailed) { 'FAILED' } else { 'OFF' })
+    $selfChatState.Text = 'Self chat: ' + $(if ($script:selfChatOn) { 'ON' } elseif ($selfFailed) { 'FAILED' } else { 'OFF' })
     $voiceState.Text = 'Voice: ' + $(if ($script:voiceOn) { 'ON' } else { 'OFF' })
-    $textState.ForeColor = $(if ($script:textOn) { [Drawing.Color]::SeaGreen } else { [Drawing.Color]::Firebrick })
-    $selfChatState.ForeColor = $(if ($script:selfChatOn) { [Drawing.Color]::SeaGreen } else { [Drawing.Color]::Firebrick })
+    $textState.ForeColor = $(if ($script:textOn) { [Drawing.Color]::SeaGreen } elseif ($textFailed) { [Drawing.Color]::DarkOrange } else { [Drawing.Color]::Firebrick })
+    $selfChatState.ForeColor = $(if ($script:selfChatOn) { [Drawing.Color]::SeaGreen } elseif ($selfFailed) { [Drawing.Color]::DarkOrange } else { [Drawing.Color]::Firebrick })
     $voiceState.ForeColor = $(if ($script:voiceOn) { [Drawing.Color]::SeaGreen } else { [Drawing.Color]::Firebrick })
     $textButton.Text = $(if ($script:textOn) { 'Turn off' } else { 'Turn on' })
     $selfChatButton.Text = $(if ($script:selfChatOn) { 'Turn off' } else { 'Turn on' })
     $voiceButton.Text = $(if ($script:voiceOn) { 'Turn off' } else { 'Turn on' })
-    if ($coreUp -and -not $script:textOn -and -not $script:selfChatOn -and -not $script:voiceOn -and $info.Text -eq '') {
+
+    if ($selfFailed) {
+        $info.ForeColor = [Drawing.Color]::Firebrick
+        $info.Text = "Self chat failed $selfFailReason"
+    } elseif ($textFailed) {
+        $info.ForeColor = [Drawing.Color]::Firebrick
+        $info.Text = "Text bot failed $textFailReason"
+    } elseif ($coreUp -and -not $script:textOn -and -not $script:selfChatOn -and -not $script:voiceOn -and ($info.Text -eq '' -or $info.Text -like '*failed*')) {
+        $info.ForeColor = [Drawing.Color]::DimGray
         $info.Text = 'Background core is idle — click Stop everything to close it.'
-    } elseif ($info.Text -like 'Background core is idle*') {
+    } elseif ($info.Text -like 'Background core is idle*' -or $info.Text -like '*failed*') {
+        $info.ForeColor = [Drawing.Color]::DimGray
         $info.Text = ''
     }
 }

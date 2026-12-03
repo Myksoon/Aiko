@@ -74,21 +74,21 @@ describe("people in her prompt", () => {
   it("surfaces permanent username alongside handle and multi-server nicknames", async () => {
     const rows: HandleEntry[] = [
       {
-        handle: "Hika",
-        person: "p-hika",
-        account: account("hika"),
+        handle: "Raka",
+        person: "p-raka",
+        account: account("raka"),
         display_name: "光",
-        username: "hikaru_01",
-        names: ["光", "pria kacamata"],
+        username: "raka_01",
+        names: ["光", "mas kacamata"],
         created_at: "2026-11-01T00:00:00.000Z",
       },
       {
-        handle: "JAKI",
-        person: "p-jaki",
-        account: account("jaki"),
-        display_name: "pria Bokek",
-        username: "jaki_real",
-        names: ["pria Bokek"],
+        handle: "Joko",
+        person: "p-joko",
+        account: account("joko"),
+        display_name: "mas Capek",
+        username: "joko_real",
+        names: ["mas Capek"],
         created_at: "2026-11-01T00:00:00.000Z",
       },
     ];
@@ -101,15 +101,13 @@ describe("people in her prompt", () => {
     const rig = await Rig.create({
       provide: (sup) => sup.services.provide("app", HandleDirectoryKey, dir),
     });
-    rig.say(line(C1, "hika", "halooo", as("hika", "pria kacamata")));
+    rig.say(line(C1, "raka", "halooo", as("raka", "mas kacamata")));
     rig.model.push(says("halooo"));
-    rig.say(mention(C1, "jaki", "@她 hai @hikaru_01"));
+    rig.say(mention(C1, "joko", "@她 hai @raka_01"));
     await until(() => rig.sink.texts().length === 1, 3_000, "the answer");
     const text = textOf(rig.model.requests[0]);
-    expect(text).toContain(
-      '<person name="Hika" username="hikaru_01" shown_as="pria kacamata、光"/>',
-    );
-    expect(text).toContain('<person name="JAKI" username="jaki_real" shown_as="pria Bokek"/>');
-    expect(text).toContain("「Hika」(@hikaru_01)(現在叫「光」、「pria kacamata」)");
+    expect(text).toContain('<person name="Raka" username="raka_01" shown_as="mas kacamata、光"/>');
+    expect(text).toContain('<person name="Joko" username="joko_real" shown_as="mas Capek"/>');
+    expect(text).toContain("「Raka」(@raka_01)(現在叫「光」、「mas kacamata」)");
   });
 });

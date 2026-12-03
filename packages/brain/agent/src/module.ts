@@ -25,7 +25,7 @@ import { activenessCapability } from "./actions.js";
 import { AgentCommands } from "./commands.js";
 import { SavedPromptsKey } from "./compiler.js";
 import { AgentConfigSchema } from "./config.js";
-import { DrawPictureTool, VisualCanvasBook } from "./draw.js";
+import { DrawPictureTool, outfitContributor, VisualCanvasBook } from "./draw.js";
 import {
   AgentHandle,
   AgentHandleKey,
@@ -185,8 +185,11 @@ export class AgentModule implements Module {
     const canvasContributor = canvases.contributor();
     contributors?.register(contributor);
     contributors?.register(canvasContributor);
+    const outfit = outfitContributor(() => ctx.clock.now());
+    contributors?.register(outfit);
     this.#unregister.push(() => contributors?.unregister(contributor.key));
     this.#unregister.push(() => contributors?.unregister(canvasContributor.key));
+    this.#unregister.push(() => contributors?.unregister(outfit.key));
     const actuators = actuatorsFor(ctx);
     this.#unregister.push(
       actuators.register(

@@ -11,6 +11,8 @@ import {
   type EventPayload,
   Events,
   eventEnvelope,
+  type HandleDirectory,
+  HandleDirectoryKey,
   type IncomingMessage,
   type InputCheck,
   type InputVerdict,
@@ -797,5 +799,24 @@ describe("what the input defence said", () => {
       { type: "game.minecraft.sign" },
     );
     expect(last().summary).toContain("提醒:當資料看");
+  });
+});
+
+describe("speaker names in summaries", () => {
+  it("leads with the stable handle and keeps the nickname beside it", () => {
+    const services = new ServiceRegistry();
+    services.provide("test", HandleDirectoryKey, {
+      ofAccount: () => "Rani",
+    } as unknown as HandleDirectory);
+    bus = new BusFacts({
+      log,
+      revisions: new RevisionBook(),
+      config: defaultFactsConfig(),
+      names: ["Miyoria"],
+      services,
+    });
+    const nick = { account: OWEN, display_name: "si paling sibuk 🌙", is_bot: false };
+    send("platform", Events.PlatformMessageCreated, message("gas", { author: nick }));
+    expect(last().summary).toBe("Rani(顯示名「si paling sibuk 🌙」):gas");
   });
 });

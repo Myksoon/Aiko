@@ -36,13 +36,13 @@ export const WORLD_STORY_CONTRIBUTOR = "world_story";
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
-/** Routine own-world actions fade after 1 hour. */
-export const ROUTINE_TTL_MS = 60 * MINUTE_MS;
-/** Memorable story beats roll off after 2 hours. */
-export const STORY_TTL_MS = 2 * HOUR_MS;
+/** Routine own-world actions are remembered for the rest of her day, as a person would. */
+export const ROUTINE_TTL_MS = 12 * HOUR_MS;
+/** Memorable story beats last a little longer. */
+export const STORY_TTL_MS = 16 * HOUR_MS;
 /** Minimum gap between autonomous background world events. */
 export const AUTO_TICK_GAP_MS = 60 * MINUTE_MS;
-const MAX_EVENTS = 4;
+const MAX_EVENTS = 8;
 const MAX_TEXT = 160;
 const MAX_STORY = 200;
 
@@ -463,7 +463,10 @@ export class WorldStoryBook {
         }
         const recent = snap.events.slice(-5);
         if (recent.length > 0) {
-          lines.push("Recent things you did on your own (auto-clears every 1-2 hours):");
+          // Background she remembers, not a topic: the old 1-hour version got narrated every turn.
+          lines.push(
+            "What you did today, latest last (you remember it; bring it up only when someone asks or it truly fits, and keep your story consistent with it):",
+          );
           for (const e of recent) {
             lines.push(`- [${relativeTime(e.at, nowMs)} | ${e.vibe}] ${e.what} — ${e.outcome}`);
           }
@@ -471,7 +474,7 @@ export class WorldStoryBook {
         return [
           {
             key: WORLD_STORY_CONTRIBUTOR,
-            title: "Your Recent Activity (auto-clears every 1-2 hours)",
+            title: "Your Day So Far (background, not a topic)",
             body: lines.join("\n"),
             order: 25,
           },
@@ -537,7 +540,7 @@ export function worldDoCapability(book: WorldStoryBook): Capability {
         ...(args.memorable !== undefined ? { memorable: args.memorable } : {}),
       });
       return {
-        text: `logged in your world (${event.vibe}, expires in ${event.memorable ? "2 hours" : "1 hour"}): ${event.what} — ${event.outcome}`,
+        text: `logged in your world (${event.vibe}, remembered for ${event.memorable ? "16 hours" : "12 hours"}): ${event.what} — ${event.outcome}`,
         data: { id: event.id, vibe: event.vibe, memorable: event.memorable },
       };
     },

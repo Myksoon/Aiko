@@ -150,7 +150,8 @@ const UNSAFE_IMAGE_PATTERNS: readonly RegExp[] = [
   /\bno\s+clothes\b/i,
   /\bwithout\s+(?:any\s+)?clothes\b/i,
   /(?:^|[^\d])18\s*\+/,
-  /\b(?:telanjang|bugil|bokep|mesum|sange|seksi|cabul)\b/i,
+  /\b(?:penis|vagina|dick|cock|pussy|tits|titties)\b/i,
+  /\b(?:telanjang|bugil|bokep|mesum|sange|seksi|cabul|titit|kontol|memek|toket|ngewe|ngentot|coli|payudara)\b/i,
   /\bpakaian\s+dalam\b/i,
   /\b(?:tanpa|buka|lepas)\s+(?:baju|pakaian|celana)\b/i,
 ];
@@ -233,6 +234,25 @@ export function getAikoCurrentOutfit(
       : `Daytime Casual #${(outfitIndex % 7) + 1}`;
 
   return { period, name, clothing, lighting };
+}
+
+/**
+ * Her outfit right now as quiet background, so what she says matches her pictures and changes
+ * through the day, without her narrating it.
+ */
+export function outfitContributor(now: () => number): PromptContributor {
+  return {
+    key: "current_outfit",
+    contribute: async (): Promise<PromptSection[]> => [
+      {
+        key: "current_outfit",
+        title:
+          "What you're wearing right now (you changed into it yourself; mention it only if someone asks or it fits; your photos show this)",
+        body: getAikoCurrentOutfit(now()).clothing,
+        order: 26,
+      },
+    ],
+  };
 }
 
 export function isSelfOrCharacterSubject(subject: string): boolean {
@@ -431,6 +451,9 @@ function isPngOrJpeg(bytes: Uint8Array): boolean {
   return isPng || isJpeg;
 }
 
+/** Longest subject/setting/change kept; longer ones are trimmed before validation. */
+const MAX_TEXT = 400;
+
 const DrawPictureParams = z.object({
   mode: z
     .enum(["new", "continue"])
@@ -448,19 +471,19 @@ const DrawPictureParams = z.object({
     ),
   subject: z
     .string()
-    .max(180)
+    .max(MAX_TEXT)
     .optional()
     .describe(
       "Required when mode='new': concise English description of the SFW scene, selfie, or drawing subject.",
     ),
   setting: z
     .string()
-    .max(200)
+    .max(MAX_TEXT)
     .optional()
     .describe("Optional: setting, room/desk details, or lighting lock."),
   change: z
     .string()
-    .max(240)
+    .max(MAX_TEXT)
     .optional()
     .describe("Required when mode='continue': what incremental change or detail to add."),
 });
@@ -514,9 +537,26 @@ export class DrawPictureTool implements Tool {
     if (ctx.context.kind === "voice") {
       return "語音頻道沒辦法傳圖片,可以直接用說的就好。";
     }
-    const parsed = DrawPictureParams.safeParse(args);
+    // Safety runs on the full text; then long descriptions are trimmed instead of refused (she
+    // wrote a 413-char subject on 11-25 and retried blind three times).
+    const fields = args !== null && typeof args === "object" && !Array.isArray(args) ? args : {};
+    const texts = ["subject", "setting", "change"].map(
+      (k) => (fields as Record<string, unknown>)[k],
+    );
+    if (texts.some((v) => typeof v === "string" && isUnsafeImageText(v))) {
+      return "Refused: draw_picture is strictly SFW only (no nudity, undressing, lingerie, or sexually explicit imagery — regardless of who asks). Turn it down casually in character.";
+    }
+    const clipped = Object.fromEntries(
+      Object.entries(fields).map(([k, v]) => [
+        k,
+        typeof v === "string" && k !== "mode" ? v.slice(0, MAX_TEXT) : v,
+      ]),
+    );
+    const parsed = DrawPictureParams.safeParse(clipped);
     if (!parsed.success) {
-      throw new ToolArgumentError("invalid arguments for draw_picture");
+      // The model can only fix a call it can read the reason for (it retried blind 3x on 11-25).
+      const why = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
+      throw new ToolArgumentError(`invalid arguments for draw_picture (${why})`);
     }
     const input = parsed.data;
     if (input.mode === "new" && (!input.subject || input.subject.trim() === "")) {
@@ -530,14 +570,6 @@ export class DrawPictureTool implements Tool {
         throw new ToolArgumentError("`change` is required when mode='continue'");
       }
     }
-    if (
-      [input.subject, input.setting, input.change].some(
-        (v) => typeof v === "string" && isUnsafeImageText(v),
-      )
-    ) {
-      return "Refused: draw_picture is strictly SFW only (no nudity, undressing, lingerie, or sexually explicit imagery — regardless of who asks). Turn it down casually in character.";
-    }
-
     const now = this.#ctx.clock.now();
     const key = contextKeyString(ctx.context);
     const hourMs = 3_600_000;

@@ -1,6 +1,6 @@
 // Rotating Discord Rich Presence & status updates while the text bot or self-chat module is
 // active (never touches voice-node). Supports both authentic rich presence payloads on user
-// accounts (osu!lazer, Bloxstrap Roblox, CLIP STUDIO PAINT, YouTube Music, native games) and clean
+// accounts (osu!lazer, Bloxstrap Roblox, CLIP STUDIO PAINT, Spotify, native games) and clean
 // bot-safe status/activities on discord.js v14.
 
 import { RichPresence } from "@lng2004/discord.js-selfbot-v13";
@@ -35,40 +35,244 @@ const OSU_MODE_MANIA_ASSET = "1216675677894475917";
 const BLOXSTRAP_APP_ID = "1005469189907173486";
 const BLOXSTRAP_ROBLOX_ASSET = "1562785727673147413";
 
-const YOUTUBE_MUSIC_APP_ID = "463151177836658699";
-const YOUTUBE_MUSIC_LOGO_ASSET = "463151407512682502"; // ytm_lg
-const YOUTUBE_MUSIC_PLAY_ASSET = "466593210362232833"; // play
-
 const CSP_APP_ID = "1512449466127483001";
 const STARDEW_APP_ID = "359509387670192128";
 const MINECRAFT_APP_ID = "1402418491272986635";
 
 export interface MusicTrackPreset {
   title: string;
+  /** Artists as Spotify lists them, comma-separated (the card shows them `; `-separated). */
   artist: string;
   durationMs: number;
+  /** Real Spotify catalog data, so Discord renders the native Spotify card. */
+  spotify: {
+    trackId: string;
+    album: string;
+    albumId: string;
+    /** Cover art id (640px), sent as `spotify:<image>`. */
+    image: string;
+    artistIds: readonly string[];
+  };
 }
 
-/** Verified real music tracks (durations queried live) for YouTube Music listening presence. */
+/** Real Spotify tracks; titles, artists, albums, durations and art fetched from open.spotify.com. */
 export const MUSIC_TRACKS: readonly MusicTrackPreset[] = [
-  { title: "アイドル", artist: "YOASOBI", durationMs: 211733 },
-  { title: "夜に駆ける", artist: "YOASOBI", durationMs: 258840 },
-  { title: "ただ君に晴れ", artist: "Yorushika", durationMs: 198971 },
-  { title: "晴る", artist: "Yorushika", durationMs: 272622 },
-  { title: "TAIDADA", artist: "ZUTOMAYO", durationMs: 223700 },
-  { title: "Inside Joke", artist: "ZUTOMAYO", durationMs: 254533 },
-  { title: "Shinunoga E-Wa", artist: "Fujii Kaze", durationMs: 185573 },
-  { title: "Kirari", artist: "Fujii Kaze", durationMs: 227893 },
-  { title: "From The Start", artist: "Laufey", durationMs: 169573 },
-  { title: "Lover Girl", artist: "Laufey", durationMs: 164400 },
-  { title: "Ditto", artist: "NewJeans", durationMs: 185506 },
-  { title: "New Jeans", artist: "NewJeans", durationMs: 108986 },
-  { title: "the perfect pair", artist: "beabadoobee", durationMs: 177533 },
-  { title: "death bed (coffee for your head)", artist: "Powfu, beabadoobee", durationMs: 173333 },
-  { title: "Feather", artist: "Nujabes, Cise Starr, Akin Yai", durationMs: 175693 },
-  { title: "Lady Brown", artist: "Nujabes, Cise Starr", durationMs: 199160 },
-  { title: "SLOW DANCING IN THE DARK", artist: "Joji", durationMs: 209273 },
-  { title: "Glimpse of Us", artist: "Joji", durationMs: 233453 },
+  {
+    title: "アイドル",
+    artist: "YOASOBI",
+    durationMs: 213233,
+    spotify: {
+      trackId: "7ovUcF5uHTBRzUpB6ZOmvt",
+      album: "アイドル",
+      albumId: "7yMkS4NCpG0FH6NoaH3F0a",
+      image: "ab67616d0000b273b7d6ca50bf766ad72226290c",
+      artistIds: ["64tJ2EAv1R6UaZqc4iOCyj"],
+    },
+  },
+  {
+    title: "夜に駆ける",
+    artist: "YOASOBI",
+    durationMs: 261013,
+    spotify: {
+      trackId: "3dPtXHP0oXQ4HCWHsOA9js",
+      album: "夜に駆ける",
+      albumId: "3GzwPyPZCyrqUTaurTaS23",
+      image: "ab67616d0000b273c5716278abba6a103ad13aa7",
+      artistIds: ["64tJ2EAv1R6UaZqc4iOCyj"],
+    },
+  },
+  {
+    title: "ただ君に晴れ",
+    artist: "Yorushika",
+    durationMs: 198971,
+    spotify: {
+      trackId: "3wJHCry960drNlAUGrJLmz",
+      album: "負け犬にアンコールはいらない",
+      albumId: "4jEsFbcpgjHiu0rsTdlaOy",
+      image: "ab67616d0000b27328b535c92629e3c8d20ec242",
+      artistIds: ["4UK2Lzi6fBfUi9rpDt6cik"],
+    },
+  },
+  {
+    title: "晴る",
+    artist: "Yorushika",
+    durationMs: 272622,
+    spotify: {
+      trackId: "6kFIakexzgsZwsfWDmb36o",
+      album: "二人称",
+      albumId: "0eYZtVRBgZDpEibSKVri8P",
+      image: "ab67616d0000b273872720120ae663afd14b77b3",
+      artistIds: ["4UK2Lzi6fBfUi9rpDt6cik"],
+    },
+  },
+  {
+    title: "TAIDADA",
+    artist: "ZUTOMAYO",
+    durationMs: 226026,
+    spotify: {
+      trackId: "7xpUWbv1UfcRQJEOGabeaJ",
+      album: "TAIDADA",
+      albumId: "1lktgC6kJxMYSEcbIL3x7Q",
+      image: "ab67616d0000b273466de60e87705c8f430f7c4e",
+      artistIds: ["38WbKH6oKAZskBhqDFA8Uj"],
+    },
+  },
+  {
+    title: "Inside Joke",
+    artist: "ZUTOMAYO",
+    durationMs: 255506,
+    spotify: {
+      trackId: "4bT9YDb2FjpxVBmYHS7wih",
+      album: "Tunes That Stick Vol 18",
+      albumId: "4WZIhlNiRz7LzC0WbA1H66",
+      image: "ab67616d0000b273948a307d73d468ddb539a705",
+      artistIds: ["38WbKH6oKAZskBhqDFA8Uj"],
+    },
+  },
+  {
+    title: "Shinunoga E-Wa",
+    artist: "Fujii Kaze",
+    durationMs: 185573,
+    spotify: {
+      trackId: "0o9zmvc5f3EFApU52PPIyW",
+      album: "HELP EVER HURT NEVER",
+      albumId: "1OojCidx0eoPKch2M0Kz31",
+      image: "ab67616d0000b27322805a1b17e41ae357bd98bc",
+      artistIds: ["6bDWAcdtVR3WHz2xtiIPUi"],
+    },
+  },
+  {
+    title: "Kirari",
+    artist: "Fujii Kaze",
+    durationMs: 227893,
+    spotify: {
+      trackId: "7nhXN2H8h3i2PaHPXb6FO3",
+      album: "LOVE ALL SERVE ALL",
+      albumId: "7Ip9X7pnkhJ4cwDoBnvneD",
+      image: "ab67616d0000b2739e16930796a07f1195002389",
+      artistIds: ["6bDWAcdtVR3WHz2xtiIPUi"],
+    },
+  },
+  {
+    title: "From The Start",
+    artist: "Laufey",
+    durationMs: 169573,
+    spotify: {
+      trackId: "43iIQbw5hx986dUEZbr3eN",
+      album: "Bewitched",
+      albumId: "1rpCHilZQkw84A3Y9czvMO",
+      image: "ab67616d0000b27374c732f8aa0e0ccbb3d17d96",
+      artistIds: ["7gW0r5CkdEUMm42w9XpyZO"],
+    },
+  },
+  {
+    title: "Lover Girl",
+    artist: "Laufey",
+    durationMs: 164400,
+    spotify: {
+      trackId: "4pZPHVfEciM7duVJOpcYib",
+      album: "A Matter of Time (Standard Edition)",
+      albumId: "3Jt6Z4C1mYyDnl59LdCaSm",
+      image: "ab67616d0000b27351f38fdaa2043dc77f6df439",
+      artistIds: ["7gW0r5CkdEUMm42w9XpyZO"],
+    },
+  },
+  {
+    title: "Ditto",
+    artist: "NewJeans",
+    durationMs: 185506,
+    spotify: {
+      trackId: "3r8RuvgbX9s7ammBn07D3W",
+      album: "Ditto",
+      albumId: "7bnqo1fdJU9nSfXQd3bSMe",
+      image: "ab67616d0000b273edf5b257be1d6593e81bb45f",
+      artistIds: ["6HvZYsbFfjnjFrWF950C9d"],
+    },
+  },
+  {
+    title: "New Jeans",
+    artist: "NewJeans",
+    durationMs: 108986,
+    spotify: {
+      trackId: "7woEDtme8YkFiWeyiinIjy",
+      album: "NewJeans 2nd EP 'Get Up'",
+      albumId: "4N1fROq2oeyLGAlQ1C1j18",
+      image: "ab67616d0000b2730744690248ef3ba7b776ea7b",
+      artistIds: ["6HvZYsbFfjnjFrWF950C9d"],
+    },
+  },
+  {
+    title: "the perfect pair",
+    artist: "beabadoobee",
+    durationMs: 177533,
+    spotify: {
+      trackId: "41P6Tnd8KIHqON0QIydx6a",
+      album: "Beatopia",
+      albumId: "2rhNQbqRNxiNQkDXTffe1V",
+      image: "ab67616d0000b273384d10f967c2b914de7e2713",
+      artistIds: ["35l9BRT7MXmM8bv2WDQiyB"],
+    },
+  },
+  {
+    title: "death bed (coffee for your head)",
+    artist: "Powfu, beabadoobee",
+    durationMs: 173333,
+    spotify: {
+      trackId: "7eJMfftS33KTjuF7lTsMCx",
+      album: "death bed (coffee for your head)",
+      albumId: "2p9gK2BcdrloHNJwarc9gc",
+      image: "ab67616d0000b273bf01fd0986a195d485922167",
+      artistIds: ["6bmlMHgSheBauioMgKv2tn", "35l9BRT7MXmM8bv2WDQiyB"],
+    },
+  },
+  {
+    title: "Feather",
+    artist: "Nujabes, Cise Starr, Akin Yai",
+    durationMs: 175693,
+    spotify: {
+      trackId: "0s1nGaLTeCvTl3if7sllIG",
+      album: "Modal Soul",
+      albumId: "0SzXUuxvnWLZo7JZGEONxI",
+      image: "ab67616d0000b27328e6909795cc2c798fc9e1da",
+      artistIds: ["3Rq3YOF9YG9YfCWD4D56RZ", "2Xavhsn8y9Yrr7N08OxvKF", "5BY7uwdKwTd7ZZRFLUxhcw"],
+    },
+  },
+  {
+    title: "Lady Brown (feat. Cise Starr from CYNE)",
+    artist: "Nujabes, Cise Starr",
+    durationMs: 199160,
+    spotify: {
+      trackId: "0JL9TZip7mL7iwC5EOkALS",
+      album: "Metaphorical Music",
+      albumId: "5FrjDW96mCYw9ECc74c637",
+      image: "ab67616d0000b273a1a897ee5e642da6d945bcd7",
+      artistIds: ["3Rq3YOF9YG9YfCWD4D56RZ", "2Xavhsn8y9Yrr7N08OxvKF"],
+    },
+  },
+  {
+    title: "SLOW DANCING IN THE DARK",
+    artist: "Joji",
+    durationMs: 209273,
+    spotify: {
+      trackId: "0rKtyWc8bvkriBthvHKY8d",
+      album: "BALLADS 1",
+      albumId: "34GQP3dILpyCN018y2k61L",
+      image: "ab67616d0000b27360ba1d6104d0475c7555a6b2",
+      artistIds: ["3MZsBdqDrRTJihTHQrO6Dq"],
+    },
+  },
+  {
+    title: "Glimpse of Us",
+    artist: "Joji",
+    durationMs: 233456,
+    spotify: {
+      trackId: "6xGruZOHLs39ZbVccQTuPZ",
+      album: "Glimpse of Us",
+      albumId: "6ZZvx0aefZV3LKa053fn71",
+      image: "ab67616d0000b27308596cc28b9f5b00bfe08ae7",
+      artistIds: ["3MZsBdqDrRTJihTHQrO6Dq"],
+    },
+  },
 ];
 
 export interface OsuMapPreset {
@@ -143,7 +347,7 @@ export interface RichActivityPreset {
 }
 
 export interface AmbientPresencePreset {
-  kind: "spotify" | "youtube-music" | "osu" | "roblox-bloxstrap" | "csp" | "native-game" | "idle";
+  kind: "spotify" | "osu" | "roblox-bloxstrap" | "csp" | "native-game" | "idle";
   status: AmbientStatus;
   lateNight: boolean;
   activity: RichActivityPreset | null;
@@ -151,25 +355,23 @@ export interface AmbientPresencePreset {
 }
 
 export const AMBIENT_PRESENCE_PRESETS: readonly AmbientPresencePreset[] = [
-  // ---- Music (~30%: YouTube Music & Spotify; index 0 kept as YouTube Music) ----
+  // ---- Music (~30%: Spotify) ----
   {
-    kind: "youtube-music",
+    kind: "spotify",
     status: "online",
     lateNight: true,
     activity: {
       type: ACTIVITY_LISTENING,
-      name: "YouTube Music",
-      applicationId: YOUTUBE_MUSIC_APP_ID,
+      name: "Spotify",
     },
   },
   {
-    kind: "youtube-music",
+    kind: "spotify",
     status: "idle",
     lateNight: true,
     activity: {
       type: ACTIVITY_LISTENING,
-      name: "YouTube Music",
-      applicationId: YOUTUBE_MUSIC_APP_ID,
+      name: "Spotify",
     },
   },
   {
@@ -539,32 +741,31 @@ export function formatPresencePayload(
     };
   }
 
-  if (preset.kind === "youtube-music" || preset.kind === "spotify") {
+  if (preset.kind === "spotify") {
     const track =
       MUSIC_TRACKS[
         ((trackIndex % MUSIC_TRACKS.length) + MUSIC_TRACKS.length) % MUSIC_TRACKS.length
       ]!;
-    const isSpotify = preset.kind === "spotify";
+    const { trackId, album, albumId, image, artistIds } = track.spotify;
+    // Mirrors the activity the real Spotify integration sends; id "spotify:1" makes the selfbot
+    // lib build a SpotifyRPC, which adds party `spotify:<user id>` and the sync + play flags (48).
     return {
       status: preset.status,
       activities: [
         {
           type: ACTIVITY_LISTENING,
-          name: isSpotify ? "Spotify" : "YouTube Music",
-          ...(isSpotify ? {} : { application_id: YOUTUBE_MUSIC_APP_ID }),
+          name: "Spotify",
+          id: "spotify:1",
           details: track.title,
-          state: track.artist,
+          state: track.artist.split(", ").join("; "),
           timestamps: { start: nowMs, end: nowMs + track.durationMs },
-          ...(isSpotify
-            ? {}
-            : {
-                assets: {
-                  large_image: YOUTUBE_MUSIC_LOGO_ASSET,
-                  large_text: "YouTube Music",
-                  small_image: YOUTUBE_MUSIC_PLAY_ASSET,
-                  small_text: "Playing",
-                },
-              }),
+          assets: { large_image: `spotify:${image}`, large_text: album },
+          sync_id: trackId,
+          metadata: {
+            album_id: albumId,
+            artist_ids: [...artistIds],
+            context_uri: `spotify:album:${albumId}`,
+          },
         },
       ],
     };
@@ -677,8 +878,8 @@ export async function runAmbientPresenceLoop(options: AmbientPresenceLoopOptions
     const sessionDurationMs = Math.round(mins * 60_000);
     const sessionEndMs = sessionStartMs + sessionDurationMs;
 
-    if (rich && (preset.kind === "youtube-music" || preset.kind === "spotify")) {
-      const serviceName = preset.kind === "spotify" ? "Spotify" : "YouTube Music";
+    if (rich && preset.kind === "spotify") {
+      const serviceName = "Spotify";
       let remaining = sessionDurationMs;
       while (!signal.aborted && remaining > 0) {
         const ts = now();

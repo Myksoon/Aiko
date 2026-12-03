@@ -349,7 +349,7 @@ describe("SelfGatewayBridge", () => {
       mentions = { users: { keys: () => [] } };
       attachments = { values: () => [] };
       get member() {
-        return { nickname: "pria kacamata" };
+        return { nickname: "mas kacamata" };
       }
     }
 
@@ -363,14 +363,14 @@ describe("SelfGatewayBridge", () => {
       }
       get member() {
         return {
-          nickname: "pria kacamata",
+          nickname: "mas kacamata",
           user: { id: "55", username: "hikaru_user", globalName: "光", bot: false },
         };
       }
     }
 
     const msgInstance = new MockSelfMessage();
-    expect(normalizeMessageLike(msgInstance).member?.nickname).toBe("pria kacamata");
+    expect(normalizeMessageLike(msgInstance).member?.nickname).toBe("mas kacamata");
 
     const published: Array<{ event: string; data: unknown }> = [];
     const listeners = new Map<string, (...args: unknown[]) => void>();
@@ -409,11 +409,11 @@ describe("SelfGatewayBridge", () => {
     const msgEvt = published.find((p) => p.event === BusEvents.PlatformMessageCreated.type);
     expect(
       (msgEvt?.data as { author: { display_name: string } } | undefined)?.author.display_name,
-    ).toBe("pria kacamata");
+    ).toBe("mas kacamata");
 
     const presEvt = published.find((p) => p.event === BusEvents.PlatformPresence.type);
     expect((presEvt?.data as { display_name: string | null } | undefined)?.display_name).toBe(
-      "pria kacamata",
+      "mas kacamata",
     );
 
     // History preserves prototype getter member and falls back to guilds.cache when member is null
@@ -449,7 +449,7 @@ describe("SelfGatewayBridge", () => {
                         uid === "55"
                           ? {
                               id: "55",
-                              nickname: "pria kacamata",
+                              nickname: "mas kacamata",
                               user: {
                                 id: "55",
                                 username: "hikaru_user",
@@ -467,7 +467,7 @@ describe("SelfGatewayBridge", () => {
     };
     const history = new SelfDiscordHistory(historyClient, new Set(["77"]));
     const out = await history.recent(ctxCh, { before: null, limit: 10 });
-    expect(out.map((m) => m.author.display_name)).toEqual(["pria kacamata", "pria kacamata"]);
+    expect(out.map((m) => m.author.display_name)).toEqual(["mas kacamata", "mas kacamata"]);
   });
 });
 
@@ -477,7 +477,7 @@ describe("ambient Discord Rich Presence & status", () => {
     expect(names).toContain("osu!");
     expect(names).toContain("Roblox");
     expect(names).toContain("CLIP STUDIO PAINT");
-    expect(names).toContain("YouTube Music");
+    expect(names).toContain("Spotify");
     expect(names).toContain("Stardew Valley");
     expect(names).toContain("Minecraft");
     expect(AMBIENT_PRESENCE_PRESETS.some((p) => p.activity === null)).toBe(true);
@@ -495,7 +495,7 @@ describe("ambient Discord Rich Presence & status", () => {
     expect(nightPick.preset.lateNight).toBe(true);
   });
 
-  it("formats authentic osu!, YouTube Music, Bloxstrap Roblox, CSP, and clean bot payloads", () => {
+  it("formats authentic osu!, Spotify, Bloxstrap Roblox, CSP, and clean bot payloads", () => {
     const nowMs = 1_700_000_000_000;
 
     const osuPreset = AMBIENT_PRESENCE_PRESETS.find((p) => p.kind === "osu")!;
@@ -518,29 +518,31 @@ describe("ambient Discord Rich Presence & status", () => {
       },
     });
 
-    const ytmPreset = AMBIENT_PRESENCE_PRESETS.find((p) => p.kind === "youtube-music")!;
-    const ytmRich = formatPresencePayload(ytmPreset, {
+    const spotifyPreset = AMBIENT_PRESENCE_PRESETS.find((p) => p.kind === "spotify")!;
+    const spotifyRich = formatPresencePayload(spotifyPreset, {
       rich: true,
       nowMs,
       trackIndex: 0,
     });
-    expect(ytmRich.activities[0]).toMatchObject({
+    const track = MUSIC_TRACKS[0]!;
+    expect(spotifyRich.activities[0]).toMatchObject({
       type: 2,
-      name: "YouTube Music",
-      application_id: "463151177836658699",
-      details: MUSIC_TRACKS[0]!.title,
-      state: MUSIC_TRACKS[0]!.artist,
-      assets: {
-        large_image: "463151407512682502",
-        large_text: "YouTube Music",
-        small_image: "466593210362232833",
-        small_text: "Playing",
+      name: "Spotify",
+      id: "spotify:1",
+      details: track.title,
+      state: track.artist,
+      sync_id: track.spotify.trackId,
+      assets: { large_image: `spotify:${track.spotify.image}`, large_text: track.spotify.album },
+      metadata: {
+        album_id: track.spotify.albumId,
+        context_uri: `spotify:album:${track.spotify.albumId}`,
       },
       timestamps: {
         start: nowMs,
-        end: nowMs + MUSIC_TRACKS[0]!.durationMs,
+        end: nowMs + track.durationMs,
       },
     });
+    expect(spotifyRich.activities[0]).not.toHaveProperty("application_id");
 
     const robloxPreset = AMBIENT_PRESENCE_PRESETS.find((p) => p.kind === "roblox-bloxstrap")!;
     const robloxRich = formatPresencePayload(robloxPreset, {
@@ -571,13 +573,13 @@ describe("ambient Discord Rich Presence & status", () => {
     });
 
     // Bot mode keeps clean activity without fake details/state/assets/timestamps
-    const botYtm = formatPresencePayload(ytmPreset, { rich: false, nowMs });
-    expect(botYtm.activities[0]).toEqual({ type: 2, name: "YouTube Music" });
+    const botSpotify = formatPresencePayload(spotifyPreset, { rich: false, nowMs });
+    expect(botSpotify.activities[0]).toEqual({ type: 2, name: "Spotify" });
     const botOsu = formatPresencePayload(osuPreset, { rich: false, nowMs });
     expect(botOsu.activities[0]).toEqual({ type: 0, name: "osu!" });
   });
 
-  it("syncs presence.userId, updates presence once ready, advances YouTube Music tracks, and stops on abort", async () => {
+  it("syncs presence.userId, updates presence once ready, advances Spotify tracks, and stops on abort", async () => {
     const updates: Array<{ status: string; activities: Array<Record<string, unknown>> }> = [];
     const ac = new AbortController();
     let ready = false;
@@ -617,8 +619,8 @@ describe("ambient Discord Rich Presence & status", () => {
     expect(["online", "idle", "dnd"]).toContain(updates[0]?.status);
     expect(updates[0]?.activities[0]).toMatchObject({
       type: 2,
-      name: "YouTube Music",
-      application_id: "463151177836658699",
+      name: "Spotify",
+      id: "spotify:1",
     });
   });
 });

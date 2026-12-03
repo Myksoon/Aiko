@@ -436,6 +436,8 @@ export class BusFacts {
   ): void {
     const { author, context, text, key, verdict } = said;
     const from = this.#handle(author.account, author.display_name);
+    // Lead with the stable handle: the summarizer copied nicknames into facts, splitting one person.
+    const who = from === author.display_name ? from : `${from}(顯示名「${author.display_name}」)`;
     if (verdict?.action === "ignore") {
       // It happened, and that is all: nothing of it reaches what she knows.
       this.#observe(env, {
@@ -443,7 +445,7 @@ export class BusFacts {
         key,
         revision: 1,
         salience: "ambient",
-        summary: `${author.display_name}:(略過)`,
+        summary: `${who}:(略過)`,
         from,
         context,
       });
@@ -457,7 +459,7 @@ export class BusFacts {
       key,
       revision: 1,
       salience: addressed ? "notable" : "ambient",
-      summary: `${author.display_name}:${text}${noted(verdict)}`,
+      summary: `${who}:${text}${noted(verdict)}`,
       addressed,
       from,
       context,

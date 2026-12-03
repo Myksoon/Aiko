@@ -14,6 +14,7 @@ import {
   isOutdoorScene,
   isSelfOrCharacterSubject,
   isUnsafeImageText,
+  outfitContributor,
   sanitizeSvgLayer,
   type VisualCanvas,
   VisualCanvasBook,
@@ -334,6 +335,60 @@ describe("draw_picture", () => {
       expect(isUnsafeImageText("buka baju")).toBe(true);
       expect(isUnsafeImageText("pakaian dalam")).toBe(true);
       expect(isUnsafeImageText("bokep")).toBe(true);
+      expect(isUnsafeImageText("pixel art yg ada titit nya")).toBe(true);
+      expect(isUnsafeImageText("gambar kontol")).toBe(true);
+      expect(isUnsafeImageText("pixel art of a penis")).toBe(true);
+    });
+
+    it("trims the long descriptions that failed on 11-25 instead of refusing them", async () => {
+      const { tool, callCtx, sent } = setup({ cooldownSecs: 0 });
+      // The subjects (413, 329, 231 chars) of the three calls rejected that day.
+      const logged: Array<Record<string, string>> = [
+        {
+          subject:
+            "SFW candid selfie of a petite young woman with long straight jet-black hair, wispy blunt bangs, pastel-pink heart hair clip on the left side of her bangs, wearing an oversized pastel hoodie sliding over her palms and pastel cat-ear headphones, sitting at her cozy desk gaming setup, holding a game controller / keyboard, soft giggle, warm pastel RGB desk lighting, monitor glow, plushies blurred in the background",
+          setting:
+            "cozy bedroom gaming desk at night, pastel fairy lights, monitor and keyboard visible, soft warm lighting, tasteful fully clothed everyday gamer look",
+        },
+        {
+          subject:
+            "SFW candid selfie of a petite young woman with long straight jet-black hair, wispy blunt bangs, pastel-pink heart hair clip on left side of bangs, oversized pastel hoodie over her palms, pastel cat-ear headphones, at her cozy desk gaming setup, holding a controller, soft giggle, warm pastel RGB lighting, plushies blurred behind",
+          setting:
+            "cozy bedroom gaming desk, pastel fairy lights, monitor glow, soft warm lighting, fully clothed casual gamer look",
+        },
+        {
+          subject:
+            "SFW cozy gaming selfie, young woman with long black hair and blunt bangs, pastel pink heart hair clip, oversized pastel hoodie, cat ear headphones, sitting at a pastel desk with keyboard and glowing monitor, soft smile, warm lights",
+        },
+      ];
+      for (const args of logged) {
+        await expect(tool.call(callCtx(), { medium: "pixel", ...args })).resolves.toContain(
+          "sent draw_picture",
+        );
+      }
+      expect(sent).toHaveLength(3);
+      await expect(tool.call(callCtx(), { medium: "video", subject: "a cat" })).rejects.toThrow(
+        /medium/,
+      );
+    });
+
+    it("tells chat what she is wearing, changing from day to night", async () => {
+      let now = Date.UTC(2026, 10, 25, 3); // 10:00 local (UTC+7)
+      const contributor = outfitContributor(() => now);
+      const day = (await contributor.contribute({} as never))[0]?.body;
+      now = Date.UTC(2026, 10, 25, 14); // 21:00 local
+      const night = (await contributor.contribute({} as never))[0]?.body;
+      expect(day).toBe(getAikoCurrentOutfit(Date.UTC(2026, 10, 25, 3)).clothing);
+      expect(night).not.toBe(day);
+    });
+
+    it("checks safety on the full text, before trimming", async () => {
+      const { tool, callCtx, sent } = setup({ cooldownSecs: 0 });
+      const subject = `${"cozy desk ".repeat(45)} nude`;
+      await expect(tool.call(callCtx(), { medium: "pixel", subject })).resolves.toContain(
+        "Refused",
+      );
+      expect(sent).toHaveLength(0);
     });
 
     it("does not false-positive on everyday benign words", () => {
@@ -591,9 +646,9 @@ describe("draw_picture", () => {
       expect(directReason(msg("aiko-chan, morning"), names)).toBe("name `Aiko-chan`");
       expect(
         directReason(
-          msg("Aiko did u think this guy @pria kacamata like femboy", {
+          msg("Aiko did u think this guy @mas kacamata like femboy", {
             mentions_others: [
-              { display_name: "pria kacamata", account: { platform: "discord", id: "u3" } },
+              { display_name: "mas kacamata", account: { platform: "discord", id: "u3" } },
             ],
             opens_with_other_mention: false,
           }),
@@ -604,9 +659,9 @@ describe("draw_picture", () => {
       // Opening by @mentioning someone else and talking about Aiko is saidToOthers, not direct
       expect(
         directReason(
-          msg("@pria kacamata aiko is funny", {
+          msg("@mas kacamata aiko is funny", {
             mentions_others: [
-              { display_name: "pria kacamata", account: { platform: "discord", id: "u3" } },
+              { display_name: "mas kacamata", account: { platform: "discord", id: "u3" } },
             ],
             opens_with_other_mention: true,
           }),

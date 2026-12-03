@@ -38,12 +38,12 @@ describe("ambientPresenceContributor", () => {
     expect(sections[0]!.body).toContain("never deny it");
   });
 
-  it("formats YouTube Music listening snapshot with track title and artist", async () => {
+  it("formats Spotify listening snapshot with track title and artist", async () => {
     const now = 2_000_000;
     const snap: AmbientPresenceSnapshot = {
       status: "idle",
       activityType: ACTIVITY_LISTENING,
-      activityName: "YouTube Music",
+      activityName: "Spotify",
       details: "Ditto",
       state: "NewJeans",
       startedAt: now,
@@ -54,7 +54,7 @@ describe("ambientPresenceContributor", () => {
     );
     const sections = await contributor.contribute({} as never);
     expect(sections).toHaveLength(1);
-    expect(sections[0]!.body).toContain("Listening to YouTube Music (Ditto — NewJeans)");
+    expect(sections[0]!.body).toContain("Listening to Spotify (Ditto — NewJeans)");
   });
 
   it("formats idle snapshot cleanly", async () => {
@@ -100,5 +100,49 @@ describe("ambientPresenceContributor", () => {
     expect(sections).toHaveLength(1);
     expect(sections[0]!.body).toContain("currently went outside for a bit");
     expect(sections[0]!.body).toContain("not playing any game or music right now");
+  });
+});
+
+describe("spotify rich presence", () => {
+  it("sends the native Spotify card fields and the selfbot lib serializes them", async () => {
+    const { formatPresencePayload, MUSIC_TRACKS } = await import("../src/ambient-presence.js");
+    const { Client } = await import("@lng2004/discord.js-selfbot-v13");
+    // Same path as production: ClientPresence builds a SpotifyRPC when userId matches the client user.
+    const client = new Client();
+    Object.defineProperty(client, "user", { value: { id: "42" } });
+    const presence = (client as unknown as { presence: unknown }).presence as {
+      userId: string;
+      _patch(d: unknown): void;
+      activities: Array<{ toJSON(): unknown }>;
+    };
+    presence.userId = "42";
+    const preset = AMBIENT_PRESENCE_PRESETS.find((p) => p.kind === "spotify")!;
+    const { activities } = formatPresencePayload(preset, {
+      rich: true,
+      nowMs: 1_000,
+      trackIndex: 1,
+    });
+    const track = MUSIC_TRACKS[1]!;
+    presence._patch({ status: "online", activities });
+    const json = presence.activities[0]!.toJSON() as Record<string, unknown>;
+    expect(json).toMatchObject({
+      name: "Spotify",
+      type: ACTIVITY_LISTENING,
+      sync_id: track.spotify.trackId,
+      party: { id: "spotify:42" },
+      assets: { large_image: `spotify:${track.spotify.image}`, large_text: track.spotify.album },
+      metadata: {
+        album_id: track.spotify.albumId,
+        artist_ids: [...track.spotify.artistIds],
+        context_uri: `spotify:album:${track.spotify.albumId}`,
+      },
+      details: track.title,
+      state: track.artist,
+    });
+    expect(json.flags).toBe(48);
+    // Multi-artist tracks read like the real card: "Powfu; beabadoobee".
+    const duo = MUSIC_TRACKS.findIndex((t) => t.spotify.artistIds.length === 2);
+    const duoPayload = formatPresencePayload(preset, { rich: true, nowMs: 1_000, trackIndex: duo });
+    expect(duoPayload.activities[0]!.state).toBe(MUSIC_TRACKS[duo]!.artist.replace(", ", "; "));
   });
 });

@@ -35,6 +35,9 @@ import { linkMentions, type MentionTarget } from "./mentions.js";
 import { lineRefusal } from "./repeat.js";
 import { splitLine } from "./split.js";
 
+/** The most messages one turn may send: a runaway reply stops here instead of flooding a chat. */
+const MAX_SENDS_PER_TURN = 5;
+
 /** A line's longest part when `max_message_chars` is 0: Discord's limit. */
 const MAX_LINE = 2_000;
 
@@ -173,6 +176,8 @@ export interface OutletClaims {
    * her call name), else nobody in particular (`[]`). `null`: not a run of the host.
    */
   to?(line: OutgoingLine, reply: MessageRef | null): Handle[] | null;
+  /** Whether the line repeats word for word a line she said in an earlier turn there. */
+  echo?(line: OutgoingLine): boolean;
 }
 
 /** The outlet of the host: `MainLine.say`, then the scheduler's word on it. */
@@ -181,6 +186,8 @@ export class MouthOutlet implements Outlet {
   readonly #settlements: Settlements;
   /** When the last line of each turn went out (clock ms), for the pace. */
   readonly #lastAt = new Map<string, number>();
+  /** How many messages each turn has sent, against `MAX_SENDS_PER_TURN`. */
+  readonly #sent = new Map<string, number>();
   /** A line of hers in another place went out (`say`). */
   readonly #elsewhere: (line: OutgoingLine, messageId: string | null) => void;
   /** The platform reply reference a line carries, if any. */
@@ -204,6 +211,7 @@ export class MouthOutlet implements Outlet {
   /** The turn ended: its pace is forgotten. */
   ended(turn: string): void {
     this.#lastAt.delete(turn);
+    this.#sent.delete(turn);
   }
 
   async deliver(line: OutgoingLine, signal: AbortSignal): Promise<Delivery> {
@@ -217,6 +225,10 @@ export class MouthOutlet implements Outlet {
     });
     const langBlocked = cjkRefusal(line.text, profileLang, participantNames);
     if (langBlocked !== null) return { status: "blocked", reason: langBlocked };
+    if (this.#claims?.echo?.(line)) {
+      agent.log.warn({ turn: line.turn }, "dropped a line repeating her earlier lines");
+      return { status: "blocked", reason: "這句是你以前說過的話,原封不動,不要重複" };
+    }
     const kind = this.#claims?.kind(line) ?? null;
     const audience = this.#claims?.audience(line) ?? null;
     if (kind !== null) {
@@ -282,6 +294,13 @@ export class MouthOutlet implements Outlet {
     const reply = this.#replyTo(line);
     const to = this.#claims?.to?.(line, reply) ?? null;
     for (const [index, text] of this.#parts(line).entries()) {
+      const sent = this.#sent.get(line.turn) ?? 0;
+      if (sent >= MAX_SENDS_PER_TURN) {
+        this.#agent.log.warn({ turn: line.turn }, "turn hit its message cap; rest dropped");
+        if (first === null) return { status: "blocked", reason: "這一輪已經傳太多則了" };
+        break;
+      }
+      this.#sent.set(line.turn, sent + 1);
       const delivery = await this.#say(
         line,
         text,

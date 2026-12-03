@@ -1,6 +1,7 @@
 // What is sent of a text line of hers: `@name` as the platform's mention, a long line in messages
 // under `max_message_chars`. The transcript keeps what she wrote.
 
+import type { TranscriptEntry } from "@miyoria/memory/transcript";
 import {
   type AccountRef,
   type PlatformSink,
@@ -10,6 +11,7 @@ import {
   SocialSignalsKey,
 } from "@miyoria/types";
 import { afterEach, describe, expect, it } from "vitest";
+import { echoesOwn } from "../src/repeat.js";
 import { splitLine } from "../src/split.js";
 import { channel, mention, Rig, type RigOptions, says, stopRigs, until } from "./harness.js";
 
@@ -82,6 +84,28 @@ describe("a long line", () => {
     const mine = rig.entries(C1).filter((e) => e.kind === "self");
     expect(mine).toHaveLength(1);
     expect(mine[0]?.content).toBe(text);
+  });
+});
+
+describe("a runaway reply", () => {
+  it("sends at most 5 messages in one turn", async () => {
+    const rig = await Rig.create({ config: { max_message_chars: 100 } });
+    rig.model.push(says(Array.from({ length: 300 }, (_, n) => `第${n}句話。`).join("")));
+    rig.say(mention(C1, "amy", "@她 說長一點"));
+    await until(() => rig.sink.texts().length >= 5, 25_000, "the parts");
+    // Messages are paced at most 1.8 s apart: a 6th would show up in this wait.
+    await new Promise((r) => setTimeout(r, 4_000));
+    expect(rig.sink.texts()).toHaveLength(5);
+  }, 40_000);
+
+  it("is caught when it pastes back a line she said in an earlier turn", () => {
+    const mine = (content: string, turn: string) =>
+      ({ kind: "self", content, turn }) as TranscriptEntry;
+    const said = [mine("tadi aku lagi gambar pixel art buat kamu tau", "t1"), mine("haii", "t1")];
+    expect(echoesOwn("TADI aku lagi gambar  pixel art buat kamu tau hehe", said, "t2")).toBe(true);
+    expect(echoesOwn("haii juga", said, "t2")).toBe(false);
+    expect(echoesOwn("lagi gambar pixel art nih", said, "t2")).toBe(false);
+    expect(echoesOwn("tadi aku lagi gambar pixel art buat kamu tau", said, "t1")).toBe(false);
   });
 });
 

@@ -72,6 +72,9 @@ export function outletClaims(agent: Agent, host: ClaimsHost): OutletClaims {
     return out.filter((p) => !agent.isBlocked(p.account) && !agent.isSelf(p.account));
   };
   return {
+    echo(line: OutgoingLine): boolean {
+      return echoesOwn(line.text, host.entries(line.place), line.turn);
+    },
     kind(line: OutgoingLine): FloorClaimKind | null {
       const wake = host.wakeOf(line.turn);
       if (wake === null) return null;
@@ -160,6 +163,28 @@ function mentions(text: string, who: { account: AccountRef; name: string }): boo
 
 function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Her own lines shorter than this may come back word for word ("haii", "gg") without it counting. */
+const ECHO_MIN_CHARS = 20;
+
+const squash = (text: string): string => text.toLowerCase().replace(/\s+/gu, " ").trim();
+
+/**
+ * Whether `text` repeats, word for word, a line she said in an earlier turn in that place: a
+ * broken model route pasting back its context (it once replayed weeks of her old lines).
+ */
+export function echoesOwn(
+  text: string,
+  entries: readonly TranscriptEntry[],
+  turn: string,
+): boolean {
+  const said = squash(text);
+  return entries.some((e) => {
+    if (e.kind !== "self" || e.turn === turn) return false;
+    const old = squash(e.content);
+    return old.length >= ECHO_MIN_CHARS && said.includes(old);
+  });
 }
 
 /** A line about to go out, with the Floor claim it makes where it is said. */

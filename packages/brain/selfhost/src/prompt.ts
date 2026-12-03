@@ -146,7 +146,7 @@ export const RECAP_TITLE = "這段對話的前情提要";
 const DISCORD_ACTIVITY_RE =
   /Your live Discord profile currently shows:\s*((?:Playing|Listening to|Watching)\s+[^\n]+?)(?:\s*\(status:|$)/;
 
-/** Extracts `"Playing osu! (...)"` / `"Listening to YouTube Music (...)"` from `discord_presence`, or `null` when idle. */
+/** Extracts `"Playing osu! (...)"` / `"Listening to Spotify (...)"` from `discord_presence`, or `null` when idle. */
 export function extractDiscordActivity(body: string | null | undefined): string | null {
   if (!body) return null;
   const m = DISCORD_ACTIVITY_RE.exec(body);
